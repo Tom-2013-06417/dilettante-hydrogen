@@ -83,6 +83,9 @@ export function CartLineItem({
   const lineItemChildren = childrenMap[id];
   const childrenLabelId = `cart-line-children-${id}`;
   const scentNumber = product.scentNumber?.value?.trim();
+  // Shopify’s placeholder when a product has no real options (e.g. Discovery Set).
+  const sizeLabel =
+    title?.trim().toLowerCase() === 'default title' ? null : title;
   const rootData = useRouteLoaderData<typeof rootLoader>('root');
   const preordersEnabled = preordersEnabledFromRootData(rootData);
   const preorderMessage = getPreorderCartMessage(
@@ -102,6 +105,7 @@ export function CartLineItem({
     quantity > 1 && !!unitPrice,
     UNIT_PRICE_ANIMATION_MS,
   );
+  const showSizeRow = Boolean(sizeLabel) || (showUnitPrice && !!unitPrice);
 
   return (
     <div className="cart-line relative">
@@ -115,7 +119,7 @@ export function CartLineItem({
         {image && (
           <div className="cart-line-media">
             <Image
-              alt={title}
+              alt={sizeLabel || product.title}
               aspectRatio="1/1"
               crop="center"
               data={image}
@@ -155,19 +159,21 @@ export function CartLineItem({
 
           {/* The per-piece price only earns its space once there is more than
               one piece; at quantity 1 it just restates the subtotal. */}
-          <span className="cart-line-size mt-1 block text-[13px] leading-none">
-            {showUnitPrice && unitPrice ? (
-              <span
-                className={`cart-line-unit-price text-vellum-100/80 ${
-                  retreating ? 'is-retreating' : ''
-                }`.trim()}
-              >
-                <Money as="span" data={unitPrice} />
-                {' / '}
-              </span>
-            ) : null}
-            {title}
-          </span>
+          {showSizeRow ? (
+            <span className="cart-line-size mt-1 block text-[13px] leading-none">
+              {showUnitPrice && unitPrice ? (
+                <span
+                  className={`cart-line-unit-price text-vellum-100/80 ${
+                    retreating ? 'is-retreating' : ''
+                  }`.trim()}
+                >
+                  <Money as="span" data={unitPrice} />
+                  {sizeLabel ? ' / ' : null}
+                </span>
+              ) : null}
+              {sizeLabel}
+            </span>
+          ) : null}
         </div>
       </div>
 

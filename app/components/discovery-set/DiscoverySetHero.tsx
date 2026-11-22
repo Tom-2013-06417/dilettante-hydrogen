@@ -61,7 +61,9 @@ export function DiscoverySetHero({
   const instantIntro = isStackEnterState(state);
   const volumeSuffix = formatVolumeSuffix(SAMPLE_SET_VOLUME_TITLE);
   const volume = volumeSuffix ? `5 samples · ${volumeSuffix} each` : undefined;
-  const buttonLabel = purchasable ? 'Add to Cart' : 'Sold out';
+  // Temporary: stock not live yet — keep CTA disabled, soften sold-out copy.
+  // Revert to 'Sold out' once inventory is updated.
+  const buttonLabel = purchasable ? 'Add to Cart' : 'Available soon';
   const titleNoiseFilterId = `discovery-title-noise-${useId().replace(/:/g, '')}`;
   const titleNoiseStyle = productTitleNoiseStyle(titleNoiseFilterId);
 

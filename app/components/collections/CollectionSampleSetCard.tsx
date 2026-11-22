@@ -175,7 +175,8 @@ export function CollectionSampleSetCard({
                   : []
               }
             >
-              {purchasable ? 'Add to Cart' : 'Sold out'}
+              {/* Temporary: stock not live yet — revert to 'Sold out' once inventory is updated. */}
+              {purchasable ? 'Add to Cart' : 'Available soon'}
             </AddToCartButton>
           </div>
         </div>

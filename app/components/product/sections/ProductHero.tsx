@@ -13,6 +13,7 @@ import {IntroTitleSlide} from '~/components/product/IntroTitleSlide';
 import {
   HERO_BAND_IMAGE_SIZES,
   ProductHeroPhoto,
+  type ProductHeroPhotoImage,
 } from '~/components/product/ProductHeroPhoto';
 import {ProductPrice} from '~/components/product/ProductPrice';
 import {PreorderCallout} from '~/components/shared';
@@ -32,7 +33,8 @@ type ProductHeroProps = {
   title: string;
   /** Optional parenthetical under the title (Forever only today). */
   titleSubtitle?: string;
-  image: ProductVariantFragment['image'];
+  /** Hero band — custom.header_image when set, else variant/featured image. */
+  image: ProductHeroPhotoImage | null | undefined;
   /** custom.secondary_image for the strip beside the short description. */
   secondaryImage?: SecondaryImage | null;
   price?: ProductVariantFragment['price'];
@@ -98,12 +100,13 @@ export function ProductHero({
 
       {/* Warm the retina cart thumbnail for Purchase → drawer. Use prefetch
             (not preload): imagesrcset is preload-only, and an unused preload
-            triggers Chrome's "preloaded but not used" warning. */}
-      {image?.url ? (
+            triggers Chrome's "preloaded but not used" warning. Prefer the
+            variant/primary image — hero band may be custom.header_image. */}
+      {selectedVariant?.image?.url ? (
         <link
           rel="prefetch"
           as="image"
-          href={shopifyCdnUrl(image.url, {
+          href={shopifyCdnUrl(selectedVariant.image.url, {
             width: CART_LINE_IMAGE_SIZE * 2,
             height: CART_LINE_IMAGE_SIZE * 2,
             crop: 'center',

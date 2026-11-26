@@ -31,7 +31,7 @@ export const HERO_STRIP_IMAGE_SRCSET = {
   placeholderWidth: 400,
 };
 
-/** Variant featured image or custom.secondary_image — Hydrogen `<Image>` data. */
+/** Hero band / strip — header_image, variant, or secondary_image. */
 export type ProductHeroPhotoImage = {
   url: string;
   altText?: string | null;

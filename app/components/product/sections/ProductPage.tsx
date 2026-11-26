@@ -10,6 +10,7 @@ import {createPortal} from 'react-dom';
 import type {MappedProductOptions} from '@shopify/hydrogen';
 import type {ProductFragment} from 'storefrontapi.generated';
 import {useStackCoverRevealed} from '~/components/layout/PageTransition';
+import {parseHeaderImage} from '~/lib/headerImageMetafield';
 import {parseSecondaryImage} from '~/lib/secondaryImageMetafield';
 import {getScentProfile, type ScentProfile} from '~/lib/scentProfile';
 import {parseVhsSlides, type VhsSlide} from '~/lib/vhsMetafields';
@@ -38,6 +39,9 @@ export function ProductPage({
   const scentProfile = getScentProfile(product);
   const vhsSlides = parseVhsSlides(product.vhsImages);
   const secondaryImage = parseSecondaryImage(product.secondaryImage);
+  // custom.header_image keeps the hero band stable when primary media is bottles.
+  const headerImage = parseHeaderImage(product.headerImage);
+  const heroImage = headerImage ?? selectedVariant?.image ?? null;
   const isForever =
     product.handle === 'forever' || product.id === FOREVER_PRODUCT_ID;
   const title = isForever ? FOREVER_DISPLAY_TITLE : product.title;
@@ -68,7 +72,7 @@ export function ProductPage({
             <ProductHero
               title={title}
               titleSubtitle={titleSubtitle}
-              image={selectedVariant?.image}
+              image={heroImage}
               secondaryImage={secondaryImage}
               price={selectedVariant?.price}
               compareAtPrice={selectedVariant?.compareAtPrice}

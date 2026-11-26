@@ -12,6 +12,7 @@ import {
   discoverySetVariant,
 } from '~/lib/sampleSet';
 import {parseScentMetafields} from '~/lib/scentMetafields';
+import {parseHeaderImage} from '~/lib/headerImageMetafield';
 import {parseSecondaryImage} from '~/lib/secondaryImageMetafield';
 import {
   seoDescription,
@@ -21,7 +22,8 @@ import {
 } from '~/lib/seo';
 
 export const meta: Route.MetaFunction = ({data, matches}) => {
-  const image = data?.heroImage ?? data?.sideImage;
+  // Prefer catalog/primary for share cards; page hero may use header_image.
+  const image = data?.catalogImage ?? data?.heroImage ?? data?.sideImage;
   const tags: Route.MetaDescriptors = [
     ...(getSeoMeta(...seoFromMatches(matches)) ?? []),
     ...twitterImageMeta(image?.url),
@@ -67,7 +69,7 @@ export async function loader({context, request}: Route.LoaderArgs) {
   }
 
   const selectedVariant = discoverySetVariant(product.variants.nodes);
-  const productImage = product.featuredImage?.url
+  const catalogImage = product.featuredImage?.url
     ? {
         id: product.featuredImage.id ?? 'discovery-set-product',
         url: product.featuredImage.url,
@@ -77,7 +79,9 @@ export async function loader({context, request}: Route.LoaderArgs) {
       }
     : null;
   const sideImage = parseSecondaryImage(product.secondaryImage);
-  const heroImage = productImage ?? sideImage;
+  const headerImage = parseHeaderImage(product.headerImage);
+  // Header metafield keeps the page art stable when primary media becomes bottles.
+  const heroImage = headerImage ?? catalogImage ?? sideImage;
 
   const items = [...collection.products.nodes]
     .map((node) => {
@@ -105,11 +109,12 @@ export async function loader({context, request}: Route.LoaderArgs) {
     .sort((a, b) => a.number.localeCompare(b.number));
 
   const origin = new URL(request.url).origin;
-  const shareImage = heroImage ?? sideImage;
+  const shareImage = catalogImage ?? heroImage ?? sideImage;
 
   return {
     product,
     selectedVariant,
+    catalogImage,
     heroImage,
     sideImage,
     items,
@@ -220,6 +225,20 @@ const DISCOVERY_SET_PRODUCT_QUERY = `#graphql
           height
         }
         secondaryImage: metafield(namespace: "custom", key: "secondary_image") {
+          type
+          reference {
+            ... on MediaImage {
+              id
+              image {
+                url
+                altText
+                width
+                height
+              }
+            }
+          }
+        }
+        headerImage: metafield(namespace: "custom", key: "header_image") {
           type
           reference {
             ... on MediaImage {

@@ -365,6 +365,20 @@ const PRODUCT_FRAGMENT = `#graphql
         }
       }
     }
+    headerImage: metafield(namespace: "custom", key: "header_image") {
+      type
+      reference {
+        ... on MediaImage {
+          id
+          image {
+            url
+            altText
+            width
+            height
+          }
+        }
+      }
+    }
     preorderEta: metafield(namespace: "custom", key: "preorder_eta") {
       type
       value
